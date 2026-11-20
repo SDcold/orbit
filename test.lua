@@ -7,3 +7,10 @@ hl.config({
     decoration = { rounding = 14 },
     plugin = { orbit = { pages = 8, duration = 380 } },
 })
+
+-- ALT keys, since the outer session keeps SUPER for itself
+for i = 1, 8 do
+    hl.bind("ALT + " .. i, hl.dsp.focus({ workspace = i }))
+end
+hl.bind("ALT + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("ALT + Q", hl.dsp.window.close())

@@ -4,7 +4,7 @@ A Hyprland plugin that turns workspaces around a planet instead of sliding them.
 
 Each workspace is a page standing on a huge planet whose centre sits far below the screen. Switching pages spins the planet: the page you leave swings away along the curve, the next one rises in from the other side. Windows stay live the whole way, so videos keep playing and terminals keep scrolling.
 
-It was made for [ETEA Shell](https://github.com/SDcold/etea-shell), which draws the planet itself and turns it in step with the plugin.
+It was made for [ETEA Shell](https://github.com/SDcold/etea-shell), which draws the planet itself and is meant to turn it in step with the plugin.
 
 > Proof of concept. Built and tested against Hyprland 0.57.2 only.
 
@@ -18,8 +18,10 @@ hyprctl plugin load "$PWD/orbit.so"
 Try it in a nested session first, a crashing plugin takes the compositor down with it:
 
 ```sh
-Hyprland -c test.lua   # from inside your running session
+Hyprland -c test.lua   # from this folder, inside your running session
 ```
+
+In there, `ALT + 1…8` switches pages, `ALT + Return` opens a terminal, `ALT + Q` closes it.
 
 ## Options
 
