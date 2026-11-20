@@ -76,6 +76,18 @@ Events on socket2, to move something along with the turn:
 
 The turn eases in and out with a cubic curve, so a shell starting its own clock on `orbit` stays in step.
 
+The plugin can also follow the fingers. Hand it a gesture's callbacks and the windows turn under them, then glide on to the next page or back once you let go (a third of the way, or a flick):
+
+```lua
+hl.gesture({ fingers = 4, direction = "horizontal", action = {
+    start = function() hl.plugin.orbit.swipe("start") end,
+    update = function(e) hl.plugin.orbit.swipe("move", e.delta.x) end,
+    finish = function(e) hl.plugin.orbit.swipe("end", e.cancelled == true) end,
+} })
+```
+
+Shells hear about it as `orbitswipe>>FROM,TO,STEPS` when the way is picked, `orbitmove>>PROGRESS` under the fingers, `orbitglide>>COMMIT,MS` on letting go, then `orbitdone`. `swipe = 0` turns it off, and `last_page` caps how far it goes.
+
 A shell that draws its own transition over a switch can ask the plugin to stay out of that one, in the same dispatch:
 
 ```sh
@@ -90,7 +102,7 @@ On a workspace change the plugin lets Hyprland switch at once. Then, for every f
 
 - Only tested on one screen, at scale 1. HiDPI and several screens should work but haven't been tried.
 - Switching again mid-turn starts the new turn from rest instead of carrying on.
-- Hyprland's own workspace swipe isn't turned, it still slides.
+- Hyprland's own `workspace` gesture isn't turned, it still slides: use the `swipe` callbacks above.
 - The blur inside see-through windows turns with the page, not with the world behind it.
 
 ## License
