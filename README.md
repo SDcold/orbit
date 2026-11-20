@@ -2,6 +2,8 @@
 
 A Hyprland plugin that turns workspaces around a planet instead of sliding them.
 
+![Three pages turning around ETEA's planet: a terminal scrolling code next to a clock, a video, then two pages back at once. Windows keep moving the whole way.](doc/demo.webp)
+
 Each workspace is a page standing on a huge planet whose centre sits far below the screen. Switching pages spins the planet: the page you leave swings away along the curve, the next one rises in from the other side. Windows stay live the whole way, so videos keep playing and terminals keep scrolling, and see-through windows keep their blur.
 
 It was made for [ETEA Shell](https://github.com/SDcold/etea-shell), which draws the planet and turns it in step with the plugin. It works on its own too, with any wallpaper.
