@@ -56,7 +56,6 @@ static CFunctionHook* g_fullscreenHook = nullptr;
 struct SPage {
     PHLWORKSPACEREF     workspace;
     SP<IFramebuffer>    fb;
-    SP<CSceneResources> resources;
     bool                ready = false;
 };
 
@@ -197,7 +196,8 @@ static int luaStill(lua_State* L) {
     return 0;
 }
 
-// Film one page's windows flat, as Hyprland does for a workspace capture
+// Film one page's windows flat. They use the screen's own blur of the world behind them,
+// already worked out, so see-through windows keep their glass while they turn.
 static void film(const PHLMONITOR& mon, SPage& page) {
     page.ready      = false;
     const auto WS   = page.workspace.lock();
@@ -213,28 +213,26 @@ static void film(const PHLMONITOR& mon, SPage& page) {
         page.fb->release();
         if (!page.fb->alloc(SIZE.x, SIZE.y, DRM_FORMAT_ARGB8888))
             return;
-        page.fb->setImageDescription(NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION);
     }
+    page.fb->setImageDescription(mon->workBufferImageDescription());
 
-    if (!page.resources)
-        page.resources = makeShared<CSceneResources>(R->createFB("orbit blur"),
-                                                     SSceneBufferDescription{.format = DRM_FORMAT_ARGB8888, .imageDescription = NColorManagement::DEFAULT_SRGB_IMAGE_DESCRIPTION});
-
-    SRenderOptions options;
-    options.sceneResources = page.resources;
+    // That blur must not be worked out again from this picture, which has no world in it
+    const bool BLURDIRTY = mon->m_blurFBDirty;
+    mon->m_blurFBDirty   = false;
 
     CRegion fakeDamage{0, 0, sc<int>(SIZE.x), sc<int>(SIZE.y)};
-    if (!R->beginRender(mon, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, page.fb, true, options))
-        return;
+    if (R->beginRender(mon, fakeDamage, RENDER_MODE_FULL_FAKE, nullptr, page.fb, true)) {
+        R->draw(R->m_context, CClearPassElement::SClearData{CHyprColor(0, 0, 0, 0)});
+        R->startRenderPass(R->m_context);
+        R->renderWorkspace(R->m_context, WS, Time::steadyNow(), eSceneMode::WORKSPACE_WINDOWS);
+        R->endRender();
+        page.ready = true;
+    }
 
-    R->draw(R->m_context, CClearPassElement::SClearData{CHyprColor(0, 0, 0, 0)});
-    R->startRenderPass(R->m_context);
-    R->renderWorkspace(R->m_context, WS, Time::steadyNow(), eSceneMode::WORKSPACE_WINDOWS);
-    R->endRender();
+    mon->m_blurFBDirty = mon->m_blurFBDirty || BLURDIRTY;
 
     // Nothing else draws these windows meanwhile, so they need their frame callbacks from us
     R->sendFrameEventsToWorkspace(mon, WS, Time::steadyNow());
-    page.ready = true;
 }
 
 static void onPreRender(PHLMONITOR mon) {

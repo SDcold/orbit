@@ -59,4 +59,4 @@ hyprctl dispatch '(function() hl.plugin.orbit.still() return hl.dsp.focus({ work
 
 ## How it works
 
-On a workspace change the plugin lets Hyprland switch at once, then for every frame of the turn it renders the windows of both pages into their own framebuffers (the same path Hyprland uses for workspace capture) and lays them back down rotated around the pivot. Layers are left alone: wallpaper and bottom layers stay put underneath, bars stay on top.
+On a workspace change the plugin lets Hyprland switch at once, then for every frame of the turn it renders the windows of both pages into their own framebuffers (the same path Hyprland uses for workspace capture, with the screen's own blur so see-through windows keep their glass) and lays them back down rotated around the pivot. Layers are left alone: wallpaper and bottom layers stay put underneath, bars stay on top.
