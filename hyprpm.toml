@@ -1,0 +1,11 @@
+[repository]
+name = "orbit"
+authors = ["SDcold"]
+
+[orbit]
+description = "Workspaces turn around a planet instead of sliding"
+authors = ["SDcold"]
+output = "orbit.so"
+build = [
+    "make all",
+]

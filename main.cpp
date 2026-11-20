@@ -338,7 +338,7 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
 
     g_preRender = Event::bus()->m_events.render.pre.listen([](PHLMONITOR mon) { onPreRender(mon); });
 
-    return {"orbit", "Workspaces turn around the planet", "cold", "0.1"};
+    return {"orbit", "Workspaces turn around the planet", "SDcold", "0.1"};
 }
 
 APICALL EXPORT void PLUGIN_EXIT() {
