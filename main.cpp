@@ -38,6 +38,7 @@
 #undef protected
 
 #include <hyprland/src/plugins/PluginAPI.hpp>
+#include <lua.hpp>
 
 using namespace Render;
 namespace WsAnim = Animation::Workspace;
@@ -72,6 +73,7 @@ struct STurn {
 static STurn           g_turn;
 static PHLWORKSPACEREF g_leaving; // the page Hyprland just let go of, waiting for its successor
 static Hyprutils::Signal::CHyprSignalListener g_preRender;
+static std::optional<Time::steady_tp>         g_stillSince; // a shell asked for the next switch to happen without us
 
 static Config::INTEGER optInt(const char* name) {
     static std::unordered_map<std::string, CConfigValue<Config::INTEGER>> cache;
@@ -159,6 +161,15 @@ static void beginTurn(PHLWORKSPACE from, PHLWORKSPACE to, bool left) {
 static void hkStartAnimation(PHLWORKSPACE ws, WsAnim::eAnimationType type, bool left, bool instant, std::optional<std::string> style) {
     const auto ORIGINAL = (FnStartAnim)g_startAnimHook->m_original;
 
+    // A shell drawing its own transition over this switch: hands off, just this once
+    if (g_stillSince && Time::steadyNow() - *g_stillSince < std::chrono::seconds(1)) {
+        if (type == WsAnim::ANIMATION_TYPE_IN)
+            g_stillSince.reset();
+        g_leaving.reset();
+        ORIGINAL(ws, type, left, instant, style);
+        return;
+    }
+
     const bool TURNABLE = optInt("plugin:orbit:enabled") && ws && ws->type() == Workspace::eWorkspaceType::NORMAL;
     if (!TURNABLE || instant) {
         if (type == WsAnim::ANIMATION_TYPE_IN)
@@ -178,6 +189,12 @@ static void hkStartAnimation(PHLWORKSPACE ws, WsAnim::eAnimationType type, bool 
     g_leaving.reset();
     if (FROM && FROM != ws && FROM->m_monitor == ws->m_monitor)
         beginTurn(FROM, ws, left);
+}
+
+// hl.plugin.orbit.still(): the next workspace switch goes through untouched
+static int luaStill(lua_State* L) {
+    g_stillSince = Time::steadyNow();
+    return 0;
 }
 
 // Film one page's windows flat, as Hyprland does for a workspace capture
@@ -319,6 +336,8 @@ APICALL EXPORT PLUGIN_DESCRIPTION_INFO PLUGIN_INIT(HANDLE handle) {
         g_fullscreenHook = hookByName("renderWorkspaceWindowsFullscreen", "32renderWorkspaceWindowsFullscreenE", "eSceneModeE", (void*)hkFullscreen);
     } catch (std::exception& e) { fail(e.what()); }
 
+    HyprlandAPI::addLuaFunction(PHANDLE, "orbit", "still", ::luaStill);
+
     g_preRender = Event::bus()->m_events.render.pre.listen([](PHLMONITOR mon) { onPreRender(mon); });
 
     return {"orbit", "Workspaces turn around the planet", "cold", "0.1"};
@@ -330,4 +349,5 @@ APICALL EXPORT void PLUGIN_EXIT() {
         Desktop::globalWindowController()->updateSuspendedStates();
     g_turn = {};
     g_leaving.reset();
+    g_stillSince.reset();
 }

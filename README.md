@@ -49,6 +49,14 @@ On socket2, for shells that want to move along:
 - `orbit>>FROM,TO,STEPS,DURATION_MS` when a turn starts
 - `orbitdone>>FRAMES,SECONDS` when it ends
 
+## Shells with their own transitions
+
+A shell that draws its own transition over a switch can ask the plugin to stay out of that one, in the same dispatch:
+
+```sh
+hyprctl dispatch '(function() hl.plugin.orbit.still() return hl.dsp.focus({ workspace = 3 }) end)()'
+```
+
 ## How it works
 
 On a workspace change the plugin lets Hyprland switch at once, then for every frame of the turn it renders the windows of both pages into their own framebuffers (the same path Hyprland uses for workspace capture) and lays them back down rotated around the pivot. Layers are left alone: wallpaper and bottom layers stay put underneath, bars stay on top.
