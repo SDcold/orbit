@@ -37,6 +37,17 @@ hyprctl plugin load "$PWD/orbit.so"
 
 and load it from your config with `hl.plugin.load("/path/to/orbit.so")`.
 
+### After a Hyprland update
+
+Hyprland only loads a plugin built against its exact commit and the minor versions of aquamarine, hyprutils, hyprgraphics, hyprcursor and hyprlang. A rebuilt package, or a new hyprgraphics alone, is enough for it to refuse orbit. With hyprpm, `hyprpm update` takes care of it. With your own build on Arch, a pacman hook can rebuild it for you:
+
+```sh
+contrib/install-pacman-hook.sh            # asks for sudo once
+contrib/install-pacman-hook.sh --remove   # takes it away
+```
+
+After each update of one of those packages, pacman runs `contrib/rebuild.sh` as you (never as root). The running Hyprland keeps the plugin it already loaded, and the new build loads at its next start. If the build fails, the error is left in `build.log`.
+
 ## Try it first
 
 A plugin runs inside the compositor, so a crash takes your session down with it. Try it in a nested Hyprland first:
